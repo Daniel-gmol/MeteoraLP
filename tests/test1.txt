@@ -1,0 +1,10 @@
+Comentario: Variable declaration test case VALID
+inicio
+
+número:x=2;
+palabra: y = "hello";
+decimal: a = 31.0;
+lista: r = ["Hello", 123, verdadero, 2.1];
+
+fin
+

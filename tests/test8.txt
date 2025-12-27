@@ -1,0 +1,5 @@
+Comentario: Missing START token inicio at line 3 (This code is invalid)
+
+
+número: x = 8;
+fin

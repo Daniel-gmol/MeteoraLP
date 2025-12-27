@@ -1,0 +1,27 @@
+Comentario: Big chunk of code
+inicio
+número:x=2;
+palabra: y = "hello";
+decimal: a = 31.0;
+lista: r = ["Hello", 123, verdadero, 2.1];
+
+y+x>x*a;
+x;
+"asd";
+2;
+
+[1];
+si x > y { Comentario: Otro comentario
+  muestra("Hello"); Comentario: Esto si es un comentario
+}
+
+si_no {
+  muestra("Not hello");
+}
+
+mientras x < a {
+  entrada(5+5);
+}
+
+
+fin

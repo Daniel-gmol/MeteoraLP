@@ -1,0 +1,10 @@
+Comentario: Call functions VALID
+inicio
+
+número:x=2;
+
+entrada(x);
+muestra("Hello World!");
+
+fin
+

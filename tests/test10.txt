@@ -1,0 +1,6 @@
+Comentario: No function BUSCAR defind at line 4 (This code is invalid)
+
+inicio
+buscar(8);
+fin
+
