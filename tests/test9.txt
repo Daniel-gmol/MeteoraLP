@@ -1,5 +1,0 @@
-Comentario: Missing END token fin at line 5 (This code is invalid)
-
-inicio
-número: x = 8;
-

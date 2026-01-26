@@ -1,0 +1,5 @@
+-- Escaped String Tests
+"Hola \"Mundo\""
+"Una linea\nOtra linea"
+"Slash: \\"
+"Comillas simples inside: 'hello'"

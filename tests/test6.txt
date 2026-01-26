@@ -1,9 +1,0 @@
-Comentario: Missing semicolon (This code is invalid)
-Comentario: Line 7, Correct: palabra: palabra1 = "carretera";
-
-inicio
-
-número: x = 20;
-palabra: palabra1 = "carretera"
-
-fin
