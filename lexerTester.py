@@ -1,7 +1,9 @@
 import os
 import glob
 from tabulate import tabulate
-from meteoraLexer import lexer
+from meteoraLexer import IndentLexer
+
+lexer = None
 
 
 # Function to run the lexer on a single file or string
@@ -12,15 +14,10 @@ def analyze_file(input_path: str, output_path: str = None) -> bool:
         with open(input_path, "r", encoding="utf-8") as f:
             data = f.read()
 
-        lexer.lineno = 1  # TODO: Move to class to avoid global state
-        lexer.lexpos = 0  # same as above
         lexer.input(data)
         tokens = []
 
-        while True:
-            t = lexer.token()
-            if not t:
-                break
+        for t in lexer.tokenize():
             tokens.append([t.type, t.value, t.lineno, t.lexpos])
 
         # If output path is provided, save the detailed token table
@@ -68,4 +65,7 @@ def run_all_tests():
 
 
 if __name__ == "__main__":
+    lexer = IndentLexer()
+    lexer.build()
+
     run_all_tests()
