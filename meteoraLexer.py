@@ -1,5 +1,6 @@
 import re as regex
 from ply import lex
+import codecs
 
 # Order matters, be mindful
 
@@ -36,17 +37,21 @@ class IndentLexer(object):
         "no": "NOT",
         # Types
         "bool": "TYPE",
+        "char": "TYPE",
         "num": "TYPE",
         "dec": "TYPE",
         "texto": "TYPE",
-        # Misc
-        # TODO: "de": "OF",
+        # Modulos
+        "de": "OF",
+        "usa": "USE",
     }
 
     tokens = [
         # Comments
+        "MULTILINE_COMMENT",
         "COMMENT",
         # Values
+        "CHAR",
         "STRING",
         "FLOAT",
         "INT",
@@ -75,18 +80,12 @@ class IndentLexer(object):
         "INDENT",
         "DEDENT",
         "NEWLINE",
+        "EOF",
     ]
 
     tokens = list(set(tokens) | set(reserved.values()))
 
-    literals = [
-        "(",
-        ")",
-        "[",
-        "]",
-        ":",
-        ",",
-    ]
+    literals = ["(", ")", "[", "]", ":", ",", "."]
 
     # =========================================================================
     # 2. Public API
@@ -96,6 +95,8 @@ class IndentLexer(object):
         self.indent_stack = [1]
         self.token_queue = []
         self.at_line_start = True
+        self.line_start_pos = 0
+        self.at_eof = False
 
     def build(self, **kwargs):
         """Builds the internal PLY lexer as per the PLY docs."""
@@ -114,6 +115,8 @@ class IndentLexer(object):
         self.indent_stack = [1]
         self.token_queue = []
         self.at_line_start = True
+        self.line_start_pos = 0
+        self.at_eof = False
 
     def token(self):
         """
@@ -132,16 +135,22 @@ class IndentLexer(object):
                 return self._create_token(
                     "DEDENT", self.lexer.lineno, self.lexer.lexpos
                 )
+
+            if not self.at_eof:
+                self.at_eof = True
+                return self._create_token("EOF", self.lexer.lineno, self.lexer.lexpos)
+
             return None
 
         if t.type == "NEWLINE":
             self.at_line_start = True
+            self.line_start_pos = t.lexpos + len(t.value)
             return t
 
         if self.at_line_start:
             self.at_line_start = False
 
-            current_indent = self._find_column(self.lexer.lexdata, t)
+            current_indent = (t.lexpos - self.line_start_pos) + 1
             prev_indent = self.indent_stack[-1]
 
             if current_indent > prev_indent:
@@ -161,7 +170,6 @@ class IndentLexer(object):
                     raise Exception(f"Error de identación en línea: {t.lineno}")
 
                 return self.token_queue.pop(0)
-
         return t
 
     def tokenize(self):
@@ -199,15 +207,30 @@ class IndentLexer(object):
         tok.lexpos = lexpos
         return tok
 
+    def _unescape(self, s):
+        return codecs.decode(s, "unicode_escape")
+
     # =========================================================================
     # 4. REGEX RULES
     # =========================================================================
+    def t_MULTILINE_COMMENT(self, t):
+        r"\|\\(?:.|\n)*?\\\|"
+        t.lexer.lineno += t.value.count("\n")
+        pass
+
     def t_COMMENT(self, t):
         r"--.*"
         pass
 
+    def t_CHAR(self, t):
+        r"'(?:[^'\\\n]|\\.)'"
+        t.value = self._unescape(t.value[1:-1])
+        return t
+
     def t_STRING(self, t):
-        r'"(?:[^"\\\n]|\\.)*"'
+        r"`(?:[^`\\]|\\.)*`|\"(?:[^\"\\\n]|\\.)*\""
+        t.lexer.lineno += t.value.count("\n")
+        t.value = self._unescape(t.value[1:-1])
         return t
 
     def t_FLOAT(self, t):
@@ -262,7 +285,7 @@ class IndentLexer(object):
     # =========================================================================
     def t_error(self, t):
         """ """
-        column = self.find_column(t.lexer.lexdata, t)
+        column = self._find_column(t.lexer.lexdata, t)
         print(f"Error L-{t.lineno} C-{column}: Carácter ilegal '{t.value[0]}'")
         t.lexer.skip(1)
 
